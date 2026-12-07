@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="profile-shell">
+    <div class="container">
+        <div class="profile-edit-card">
+            <a class="profile-back-link" href="{% url 'accounts:profile' username=user.email %}">
+                &larr; Back to your profile
+            </a>
+            <header class="profile-edit-heading">
+                <span class="eyebrow">YOUR ACCOUNT</span>
+                <h1>Edit your profile</h1>
+                <p>Keep your contact details and professional introduction up to date.</p>
+            </header>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <fieldset class="profile-form-section">
+                    <legend>Account details</legend>
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ email_form.email.id_for_label }}">Email address</label>
+                        {{ email_form.email }}
+                        {% for error in email_form.email.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset class="profile-form-section">
+                    <legend>Public profile</legend>
+                    {% for field in profile_form %}
+                        <div class="mb-4">
+                            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                            {% for error in field.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+                </fieldset>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                    <a class="btn btn-light" href="{% url 'accounts:profile' username=user.email %}">Cancel</a>
+                    <button class="btn btn-primary" type="submit">Save profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

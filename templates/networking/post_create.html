@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Create a post | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="composer-shell">
+    <div class="container">
+        <div class="composer-card card border-0 shadow-sm mx-auto">
+            <div class="card-body">
+                <a class="back-link" href="{% url 'networking:feed' %}">&larr; Back to your feed</a>
+                <div class="composer-heading">
+                    <span class="eyebrow">SHARE WITH YOUR NETWORK</span>
+                    <h1>Create a post</h1>
+                    <p>Share a useful update, milestone, or moment from your journey.</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" role="alert">
+                        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ form.body.id_for_label }}">Your update</label>
+                        {{ form.body }}
+                        {% for error in form.body.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        <div class="form-text">Up to 2,000 characters. Posts can be text, images, or both.</div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="{{ form.visibility.id_for_label }}">Who can see this?</label>
+                        {{ form.visibility }}
+                        {% for error in form.visibility.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label" for="post-images">Add images</label>
+                        <input class="form-control" id="post-images" type="file" name="images"
+                               accept="image/*" multiple>
+                        <div class="form-text">Choose up to 4 JPEG, PNG, or WebP images, up to 5 MB each.</div>
+                    </div>
+                    <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                        <a class="btn btn-light" href="{% url 'networking:feed' %}">Cancel</a>
+                        <button class="btn btn-primary" type="submit">Publish post</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Your feed | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="feed-shell">
+    <div class="container">
+        <div class="row g-4">
+            <main class="col-lg-8">
+                <header class="feed-heading">
+                    <div>
+                        <span class="eyebrow">YOUR COMMUNITY</span>
+                        <h1>Your feed</h1>
+                        <p>Updates from people you follow, all in one place.</p>
+                    </div>
+                    <a class="btn btn-primary d-none d-sm-inline-flex" href="{% url 'networking:post_create' %}">
+                        Create a post
+                    </a>
+                </header>
+
+                {% for post in page_obj %}
+                    <article class="post-card">
+                        <header class="post-author">
+                            <span class="user-avatar" aria-hidden="true">
+                                {{ post.author.first_name|default:post.author.email|first|upper }}
+                            </span>
+                            <div class="post-author-info">
+                                <span class="post-author-name">
+                                    {{ post.author.get_full_name|default:post.author.email }}
+                                </span>
+                                <time class="post-timestamp" datetime="{{ post.created_at|date:'c' }}"
+                                      title="{{ post.created_at|date:'N j, Y, P' }}">
+                                    {{ post.created_at|timesince }} ago
+                                </time>
+                            </div>
+                            {% if post.visibility == "PRIVATE" %}
+                                <span class="visibility-pill">Only you</span>
+                            {% endif %}
+                        </header>
+
+                        {% if post.body %}
+                            <div class="post-body">{{ post.body|linebreaksbr }}</div>
+                        {% endif %}
+
+                        {% if post.images.all %}
+                            <div class="post-image-grid">
+                                {% for attachment in post.images.all %}
+                                    <a class="post-image" href="{{ attachment.image.url }}" target="_blank" rel="noopener">
+                                        <img src="{{ attachment.image.url }}" alt="Image attached to post by {{ post.author.email }}">
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="post-actions">
+                            <form method="post" action="{% url 'networking:like' post.pk %}">
+                                {% csrf_token %}
+                                <button class="post-action-button" type="submit" aria-label="Like post, {{ post.like_count }} likes">
+                                    <span aria-hidden="true">+</span> Like <span class="action-count">{{ post.like_count }}</span>
+                                </button>
+                            </form>
+                            <a class="post-action-button" href="#comments-{{ post.pk }}">
+                                Comment <span class="action-count">{{ post.comment_count }}</span>
+                            </a>
+                        </div>
+
+                        <section class="post-comments" id="comments-{{ post.pk }}" aria-label="Comments">
+                            {% for comment in post.recent_comments %}
+                                <div class="comment-item">
+                                    <span class="comment-author">{{ comment.author.get_full_name|default:comment.author.email }}</span>
+                                    <span class="comment-body">{{ comment.body|linebreaksbr }}</span>
+                                </div>
+                            {% empty %}
+                                {% if post.comment_count %}
+                                    <p class="comments-more">Join the conversation with a comment.</p>
+                                {% endif %}
+                            {% endfor %}
+                            {% if post.comment_count > 3 %}
+                                <p class="comments-more">Showing the latest 3 comments.</p>
+                            {% endif %}
+                            <form class="comment-form" method="post" action="{% url 'networking:comment' post.pk %}">
+                                {% csrf_token %}
+                                <label class="visually-hidden" for="comment-{{ post.pk }}">Write a comment</label>
+                                {{ comment_form.body }}
+                                <button class="btn btn-primary btn-sm" type="submit">Comment</button>
+                            </form>
+                        </section>
+                    </article>
+                {% empty %}
+                    <div class="empty-feed card border-0 shadow-sm">
+                        <div class="card-body">
+                            <h2>Your feed is ready to grow</h2>
+                            <p>Follow people in your community or share your first update.</p>
+                            <a class="btn btn-primary" href="{% url 'networking:post_create' %}">Create a post</a>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                {% if page_obj.has_other_pages %}
+                    <nav class="feed-pagination" aria-label="Feed pages">
+                        {% if page_obj.has_previous %}
+                            <a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}">Newer posts</a>
+                        {% endif %}
+                        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                        {% if page_obj.has_next %}
+                            <a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}">Older posts</a>
+                        {% endif %}
+                    </nav>
+                {% endif %}
+            </main>
+
+            <aside class="col-lg-4">
+                <div class="feed-sidebar">
+                    <div class="sidebar-card">
+                        <div class="sidebar-card-heading">
+                            <div>
+                                <span class="eyebrow">GET STARTED</span>
+                                <h2>Share an update</h2>
+                            </div>
+                        </div>
+                        <p>Keep your network in the loop about what you are learning and building.</p>
+                        <a class="btn btn-primary w-100" href="{% url 'networking:post_create' %}">Create a post</a>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <span class="eyebrow">EXPAND YOUR CIRCLE</span>
+                        <h2>Who to follow</h2>
+                        {% for person in people_to_follow %}
+                            <div class="suggested-person">
+                                <span class="user-avatar user-avatar-small" aria-hidden="true">
+                                    {{ person.first_name|default:person.email|first|upper }}
+                                </span>
+                                <div class="suggested-person-info">
+                                    <span class="suggested-person-name">{{ person.get_full_name|default:person.email }}</span>
+                                    <span class="suggested-person-email">{{ person.email }}</span>
+                                </div>
+                                <form method="post" action="{% url 'networking:follow' person.pk %}">
+                                    {% csrf_token %}
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit">Follow</button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <p class="sidebar-empty">You are connected with everyone here for now.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

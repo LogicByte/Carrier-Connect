@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.display_name|default:profile_user.get_full_name|default:profile_user.email }} | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="profile-shell">
+    <div class="container profile-container">
+        <article class="profile-card">
+            <div class="profile-summary">
+                {% if profile.avatar %}
+                    <img class="profile-avatar" src="{{ profile.avatar.url }}"
+                         alt="{{ profile.display_name|default:profile_user.email }}'s profile photo">
+                {% else %}
+                    <div class="profile-avatar profile-avatar-placeholder" aria-hidden="true">
+                        {{ profile.display_name|default:profile_user.get_full_name|default:profile_user.email|first|upper }}
+                    </div>
+                {% endif %}
+                <div class="profile-identity">
+                    <span class="eyebrow">CAREERCONNECT MEMBER</span>
+                    <h1>{{ profile.display_name|default:profile_user.get_full_name|default:profile_user.email }}</h1>
+                    {% if profile.headline %}
+                        <p class="profile-headline">{{ profile.headline }}</p>
+                    {% endif %}
+                    <p class="profile-email">{{ profile_user.email }}</p>
+                    {% if profile.bio %}
+                        <p class="profile-bio">{{ profile.bio|linebreaksbr }}</p>
+                    {% endif %}
+                </div>
+                {% if user.is_authenticated and user.pk == profile_user.pk %}
+                    <a class="btn btn-outline-secondary profile-edit-button"
+                       href="{% url 'accounts:edit_profile' %}">Edit profile</a>
+                {% endif %}
+            </div>
+        </article>
+
+        <div class="profile-posts-heading">
+            <div>
+                <span class="eyebrow">COMMUNITY</span>
+                <h2>Recent posts</h2>
+            </div>
+        </div>
+
+        <div class="profile-post-list">
+            {% for post in posts %}
+                <article class="profile-post-card">
+                    <div class="profile-post-meta">
+                        <span>{{ post.created_at|date:"M j, Y" }}</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{{ post.like_count }} {% if post.like_count == 1 %}like{% else %}likes{% endif %}</span>
+                        <span aria-hidden="true">&middot;</span>
+                        <span>{{ post.comment_count }} {% if post.comment_count == 1 %}comment{% else %}comments{% endif %}</span>
+                    </div>
+                    {% if post.body %}
+                        <div class="profile-post-body">{{ post.body|linebreaksbr }}</div>
+                    {% endif %}
+                    {% if post.images.all %}
+                        <div class="profile-post-images">
+                            {% for attachment in post.images.all %}
+                                <a href="{{ attachment.image.url }}" target="_blank" rel="noopener">
+                                    <img src="{{ attachment.image.url }}" alt="Image from {{ profile.display_name|default:profile_user.email }}'s post">
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="profile-empty-state">
+                    <h3>No public posts yet</h3>
+                    <p>When {{ profile.display_name|default:"this member" }} shares an update, it will appear here.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Find a role | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="recruitment-shell">
+    <div class="container">
+        <header class="recruitment-heading">
+            <span class="eyebrow">YOUR NEXT STEP</span>
+            <h1>Find work that moves you forward.</h1>
+            <p>Explore current opportunities from CareerConnect companies.</p>
+        </header>
+
+        <div class="job-list">
+            {% for job in page_obj %}
+                <article class="job-card">
+                    <div class="job-card-main">
+                        <div class="job-company-mark" aria-hidden="true">
+                            {{ job.company.name|first|upper }}
+                        </div>
+                        <div class="job-card-copy">
+                            <a class="job-title-link" href="{% url 'recruitment:job_detail' job.pk %}">
+                                <h2>{{ job.title }}</h2>
+                            </a>
+                            <p class="job-company">{{ job.company.name }}</p>
+                            <div class="job-meta">
+                                <span>{{ job.location|default:"Location not specified" }}</span>
+                                <span class="job-meta-separator" aria-hidden="true">&middot;</span>
+                                <span>Apply by {{ job.deadline|date:"M j, Y" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a class="btn btn-outline-secondary job-view-button"
+                       href="{% url 'recruitment:job_detail' job.pk %}">
+                        View role
+                    </a>
+                </article>
+            {% empty %}
+                <div class="job-empty-state">
+                    <span class="eyebrow">NO OPEN ROLES RIGHT NOW</span>
+                    <h2>Check back soon</h2>
+                    <p>New opportunities will appear here as employers post them.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="job-pagination" aria-label="Job listing pages">
+                {% if page_obj.has_previous %}
+                    <a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

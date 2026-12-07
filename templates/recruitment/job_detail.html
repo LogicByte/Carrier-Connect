@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="recruitment-shell">
+    <div class="container">
+        <a class="recruitment-back-link" href="{% url 'recruitment:job_list' %}">&larr; All opportunities</a>
+        <div class="row g-4 align-items-start">
+            <main class="col-lg-8">
+                <article class="job-detail-card">
+                    <header class="job-detail-header">
+                        <div class="job-company-mark job-company-mark-large" aria-hidden="true">
+                            {{ job.company.name|first|upper }}
+                        </div>
+                        <div>
+                            <span class="eyebrow">{{ job.company.name }}</span>
+                            <h1>{{ job.title }}</h1>
+                            <div class="job-meta">
+                                <span>{{ job.location|default:"Location not specified" }}</span>
+                                <span class="job-meta-separator" aria-hidden="true">&middot;</span>
+                                <span>Deadline {{ job.deadline|date:"M j, Y" }}</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="job-detail-divider"></div>
+                    <section class="job-description">
+                        <h2>About the role</h2>
+                        {{ job.description|linebreaks }}
+                    </section>
+                </article>
+            </main>
+
+            <aside class="col-lg-4">
+                <div class="application-card">
+                    <span class="eyebrow">APPLICATION</span>
+                    <h2>Ready to take the next step?</h2>
+                    <p>Submit your resume and introduce yourself to the hiring team.</p>
+
+                    {% if has_applied %}
+                        <div class="application-state">
+                            <strong>Application submitted</strong>
+                            <span>Status: {{ application.get_status_display }}</span>
+                        </div>
+                    {% elif job.status == "OPEN" and not job.is_expired %}
+                        {% if user.is_authenticated %}
+                            <a class="btn btn-primary w-100" href="{% url 'recruitment:apply' job.pk %}">Apply now</a>
+                        {% else %}
+                            <a class="btn btn-primary w-100"
+                               href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">
+                                Sign in to apply
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <div class="application-state application-state-closed">
+                            Applications are closed for this role.
+                        </div>
+                    {% endif %}
+                    <p class="application-deadline">Applications close {{ job.deadline|date:"F j, Y" }}.</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

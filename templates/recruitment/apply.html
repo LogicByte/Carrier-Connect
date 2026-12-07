@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ job.title }} | CareerConnect{% endblock %}
+
+{% block content %}
+<section class="recruitment-shell">
+    <div class="container">
+        <div class="application-form-card">
+            <a class="recruitment-back-link" href="{% url 'recruitment:job_detail' job.pk %}">
+                &larr; Back to role
+            </a>
+            <header class="application-form-heading">
+                <span class="eyebrow">{{ job.company.name }}</span>
+                <h1>Apply for {{ job.title }}</h1>
+                <p>{{ job.location|default:"Location not specified" }}</p>
+            </header>
+
+            <div class="application-warning" role="note">
+                <span aria-hidden="true">⚠</span>
+                <span>You cannot edit a submitted application. Withdraw instead.</span>
+            </div>
+
+            {% if not has_resumes %}
+                <div class="alert alert-warning" role="alert">
+                    You do not have a saved resume yet. Add a resume to your account before applying.
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger" role="alert">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-4">
+                    <label class="form-label" for="{{ form.resume.id_for_label }}">Choose a resume</label>
+                    {{ form.resume }}
+                    {% for error in form.resume.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                    <div class="form-text">Only resumes saved to your account are available here.</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="{{ form.cover_letter.id_for_label }}">Cover letter <span class="optional-label">Optional</span></label>
+                    {{ form.cover_letter }}
+                    {% for error in form.cover_letter.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                    {% endfor %}
+                    <div class="form-text">Up to 5,000 characters.</div>
+                </div>
+                <div class="d-flex flex-column flex-sm-row justify-content-end gap-2">
+                    <a class="btn btn-light" href="{% url 'recruitment:job_detail' job.pk %}">Cancel</a>
+                    <button class="btn btn-primary" type="submit" {% if not has_resumes %}disabled{% endif %}>
+                        Submit application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
